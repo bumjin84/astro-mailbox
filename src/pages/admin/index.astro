@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdminConsole from '../../components/islands/AdminConsole.tsx';
+import { getAdminDashboardData } from '../../server/db/repository';
+
+const initialData = await getAdminDashboardData();
+---
+
+<Layout title="관리자 콘솔 — Astro Mailbox">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/admin" class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Astro Mailbox · Admin</span>
+      </a>
+      <nav class="site-nav" aria-label="관리자 메뉴">
+        <a href="/" class="nav-link">사용자 페이지 보기</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-section">
+    <div class="container">
+      <div style={{ marginBottom: '1.25rem' }}>
+        <p class="hero-kicker" style={{ marginBottom: '0.35rem' }}>
+          Protected SSR Console
+        </p>
+        <h1 class="hero-title" style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', marginBottom: '0.35rem' }}>
+          방문 히스토리 &amp; 문의 관리
+        </h1>
+        <p class="hero-desc" style={{ marginBottom: 0 }}>
+          세션 인증을 통과한 요청만 DB에 접근할 수 있으며, 새 문의와 추가 답글은 SSE와 웹 푸시로 실시간 통지됩니다.
+        </p>
+      </div>
+
+      <AdminConsole client:load initialData={initialData} />
+    </div>
+  </main>
+</Layout>

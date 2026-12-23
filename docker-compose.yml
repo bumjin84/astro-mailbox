@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mailbox
+      POSTGRES_USER: mailbox
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mailbox_pass}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mailbox -d mailbox']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - '4321:4321'
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4321
+      DATABASE_URL: postgres://mailbox:${POSTGRES_PASSWORD:-mailbox_pass}@db:5432/mailbox
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234!}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret-change-me}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@localhost.local}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4321/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:

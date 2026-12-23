@@ -1,16 +1,78 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import MailboxClient from '../components/islands/MailboxClient.tsx';
+import { getPublicStats } from '../server/db/repository';
+
+let stats = {
+  todayVisits: 0,
+  totalVisits: 0,
+  totalInquiries: 0,
+  answeredInquiries: 0,
+};
+
+try {
+  stats = await getPublicStats();
+} catch (err) {
+  console.warn('[index] Failed to read public stats:', err);
+}
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Astro Mailbox</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="/" class="nav-link">문의 편지함</a>
+        <a href="/admin" class="nav-link">관리자 콘솔</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="hero-kicker">Astro Node SSR · PostgreSQL · Docker</p>
+        <h1 class="hero-title">안전한 풀스택 문의 편지함</h1>
+        <p class="hero-desc">
+          DB 접속 정보는 오직 서버 레이어(<code>src/server/</code>)에서만 다루며,
+          아래 통계는 페이지 렌더링 시점에 PostgreSQL에서 직접 조회한 값입니다.
+          새 문의나 추가 답글이 등록되면 관리자 브라우저로 실시간 웹 알림이 전송됩니다.
+        </p>
+
+        <div class="stats-strip" aria-label="실시간 서비스 통계">
+          <div class="stat-card">
+            <div class="stat-label">TODAY VISITS</div>
+            <div class="stat-value">{stats.todayVisits}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">TOTAL VISITS</div>
+            <div class="stat-value">{stats.totalVisits}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">INQUIRIES</div>
+            <div class="stat-value">{stats.totalInquiries}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ANSWERED</div>
+            <div class="stat-value">{stats.answeredInquiries}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-section">
+      <div class="container">
+        <MailboxClient client:load />
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <strong>Astro Mailbox</strong> · Astro Standalone Node + React 19 + PostgreSQL 16 + SSE &amp; Web Push
+    </div>
+  </footer>
+</Layout>

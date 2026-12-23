@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdminLoginForm from '../../components/islands/AdminLoginForm.tsx';
+
+if (Astro.locals.isAdmin) {
+  return Astro.redirect('/admin', 302);
+}
+---
+
+<Layout title="관리자 로그인 — Astro Mailbox">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Astro Mailbox</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="/" class="nav-link">문의 편지함으로</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <AdminLoginForm client:load />
+  </main>
+</Layout>
